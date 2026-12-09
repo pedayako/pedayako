@@ -1,4 +1,4 @@
-import { writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 
 const owner = process.env.GITHUB_REPOSITORY_OWNER || "pedayako";
 const token = process.env.GITHUB_TOKEN;
@@ -130,7 +130,12 @@ function renderSVG(owner, { totalCommits, topLanguages }) {
     { x: 48, y: 568, size: 16, color: "#3DD673", markup: "$" },
   ];
 
-  const height = 596;
+  const height = 690;
+  const totoroSize = 130;
+  // embutido em base64: o GitHub não carrega arquivos externos dentro de um SVG
+  const totoro = readFileSync("assets/totoro.gif").toString("base64");
+  const jijiSize = 120;
+  const jiji = readFileSync("assets/jiji.gif").toString("base64");
 
   let begin = 0.2;
   const clips = lines.map((l, i) => {
@@ -155,7 +160,13 @@ function renderSVG(owner, { totalCommits, topLanguages }) {
     <style>
       .cur { opacity: 0; animation: blink 1s steps(1) infinite; animation-delay: ${cursorDelay}s; }
       @keyframes blink { 0%,50% {opacity:1} 51%,100% {opacity:0} }
-      @media (prefers-reduced-motion: reduce) { .cur { animation: none; opacity: 1; } }
+      .totoro { animation: walk 24s linear infinite; }
+      .jiji { filter: drop-shadow(0 0 2px #8B93A3); }
+      @keyframes walk { from { transform: translateX(1200px) } to { transform: translateX(-${totoroSize}px) } }
+      @media (prefers-reduced-motion: reduce) {
+        .cur { animation: none; opacity: 1; }
+        .totoro { animation: none; transform: translateX(1040px); }
+      }
     </style>
     <pattern id="scan" width="4" height="4" patternUnits="userSpaceOnUse">
       <rect width="4" height="2" fill="#000" opacity=".18"/>
@@ -176,6 +187,12 @@ function renderSVG(owner, { totalCommits, topLanguages }) {
   ${textEls}
 
   <rect class="cur" x="60" y="552" width="11" height="18" fill="#3DD673"/>
+
+  <svg width="1200" height="${height}">
+    <image class="totoro" y="${height - totoroSize - 2}" width="${totoroSize}" height="${totoroSize}" href="data:image/gif;base64,${totoro}"/>
+    <!-- desenhado depois do totoro, que assim passa por trás -->
+    <image class="jiji" x="780" y="${height - jijiSize - 4}" width="${jijiSize}" height="${jijiSize}" href="data:image/gif;base64,${jiji}"/>
+  </svg>
 
   <rect width="1200" height="${height}" rx="12" fill="url(#scan)" opacity=".05"/>
   <rect x="1" y="1" width="1198" height="${height - 2}" rx="12" fill="none" stroke="#3DD673" stroke-width="1.5" opacity=".35"/>
