@@ -93,6 +93,7 @@ async function getTopLanguages(login) {
   const totalSize = [...langSizes.values()].reduce((a, b) => a + b, 0) || 1;
   const topLanguages = [...langSizes.entries()]
     .sort((a, b) => b[1] - a[1])
+    .filter(([, size]) => size / totalSize >= 0.0005)
     .slice(0, 5)
     .map(([name, size]) => `${name} ${((size / totalSize) * 100).toFixed(1)}%`)
     .join(" · ");
@@ -114,20 +115,20 @@ function charWidth(text, fontSize) {
 
 function renderSVG(owner, { totalCommits, topLanguages }) {
   const lines = [
-    { x: 48, y: 80, size: 16, color: "#3DD673", markup: "$ whoami" },
-    { x: 48, y: 112, size: 24, color: "#4F86D6", markup: escapeXML(owner), plain: owner },
-    { x: 48, y: 156, size: 16, color: "#3DD673", markup: "$ cat role.txt" },
-    { x: 48, y: 188, size: 19, color: "#C9CDD3", markup: escapeXML(ROLE), plain: ROLE },
-    { x: 48, y: 212, size: 15, color: "#6B7280", markup: escapeXML(LOCATION), plain: LOCATION },
-    { x: 48, y: 256, size: 16, color: "#3DD673", markup: "$ cat stack.txt" },
-    { x: 48, y: 288, size: 18, color: "#C9CDD3", markup: escapeXML(STACK), plain: STACK },
-    { x: 48, y: 332, size: 16, color: "#3DD673", markup: "$ cat languages.txt" },
-    { x: 48, y: 364, size: 18, color: "#C9CDD3", markup: escapeXML(topLanguages), plain: topLanguages },
-    { x: 48, y: 408, size: 16, color: "#3DD673", markup: "$ git log --oneline | wc -l" },
-    { x: 48, y: 448, size: 34, color: "#E5484D", markup: String(totalCommits) },
-    { x: 48, y: 492, size: 16, color: "#3DD673", markup: "$ cat social.txt" },
-    { x: 48, y: 524, size: 18, color: "#C9CDD3", markup: escapeXML(SOCIAL), plain: SOCIAL },
-    { x: 48, y: 568, size: 16, color: "#3DD673", markup: "$" },
+    { x: 48, y: 80, size: 20, color: "#3DD673", markup: "$ whoami" },
+    { x: 48, y: 112, size: 30, color: "#4F86D6", markup: escapeXML(owner), plain: owner },
+    { x: 48, y: 156, size: 20, color: "#3DD673", markup: "$ cat role.txt" },
+    { x: 48, y: 188, size: 23, color: "#C9CDD3", markup: escapeXML(ROLE), plain: ROLE },
+    { x: 48, y: 212, size: 19, color: "#8B93A3", markup: escapeXML(LOCATION), plain: LOCATION },
+    { x: 48, y: 256, size: 20, color: "#3DD673", markup: "$ cat stack.txt" },
+    { x: 48, y: 288, size: 22, color: "#C9CDD3", markup: escapeXML(STACK), plain: STACK },
+    { x: 48, y: 332, size: 20, color: "#3DD673", markup: "$ cat languages.txt" },
+    { x: 48, y: 364, size: 22, color: "#C9CDD3", markup: escapeXML(topLanguages), plain: topLanguages },
+    { x: 48, y: 408, size: 20, color: "#3DD673", markup: "$ git log --oneline | wc -l" },
+    { x: 48, y: 448, size: 42, color: "#E5484D", markup: String(totalCommits) },
+    { x: 48, y: 492, size: 20, color: "#3DD673", markup: "$ cat social.txt" },
+    { x: 48, y: 524, size: 22, color: "#C9CDD3", markup: escapeXML(SOCIAL), plain: SOCIAL },
+    { x: 48, y: 568, size: 20, color: "#3DD673", markup: "$" },
   ];
 
   const height = 690;
@@ -165,6 +166,7 @@ function renderSVG(owner, { totalCommits, topLanguages }) {
       @keyframes walk { from { transform: translateX(1200px) } to { transform: translateX(-${totoroSize}px) } }
       @media (prefers-reduced-motion: reduce) {
         .cur { animation: none; opacity: 1; }
+        clipPath rect { width: 1200px; }
         .totoro { animation: none; transform: translateX(1040px); }
       }
     </style>
@@ -181,12 +183,12 @@ function renderSVG(owner, { totalCommits, topLanguages }) {
   <circle cx="26" cy="24" r="7" fill="#E5484D"/>
   <circle cx="48" cy="24" r="7" fill="#3DD673"/>
   <circle cx="70" cy="24" r="7" fill="#4F86D6"/>
-  <text x="600" y="29" text-anchor="middle" font-family="'Courier New',ui-monospace,monospace" font-size="14" fill="#6B7280">${escapeXML(owner)}@github:~</text>
+  <text x="600" y="29" text-anchor="middle" font-family="'Courier New',ui-monospace,monospace" font-size="16" fill="#8B93A3">${escapeXML(owner)}@github:~</text>
   <line x1="0" y1="48" x2="1200" y2="48" stroke="#232A35" stroke-width="1"/>
 
   ${textEls}
 
-  <rect class="cur" x="60" y="552" width="11" height="18" fill="#3DD673"/>
+  <rect class="cur" x="64" y="550" width="13" height="22" fill="#3DD673"/>
 
   <svg width="1200" height="${height}">
     <image class="totoro" y="${height - totoroSize - 2}" width="${totoroSize}" height="${totoroSize}" href="data:image/gif;base64,${totoro}"/>
